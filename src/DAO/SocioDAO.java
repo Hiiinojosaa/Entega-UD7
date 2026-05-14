@@ -55,6 +55,20 @@ public class SocioDAO {
         em.close();
     }
 
+    // ESTA ES LA FUNCIÓN QUE TE DA ERROR EN EL MAIN
+    public void borrarSocioDeGimnasio(int idSocio, int idGimnasio) {
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        Socio s = em.find(Socio.class, idSocio);
+        Gimnasio g = em.find(Gimnasio.class, idGimnasio);
+        if (s != null && g != null) {
+            g.getSocios().remove(s);
+            s.getGimnasios().remove(g);
+        }
+        em.getTransaction().commit();
+        em.close();
+    }
+
     public List<Gimnasio> obtenerGimnasiosDeSocio(int id) {
         EntityManager em = emf.createEntityManager();
         Socio s = em.find(Socio.class, id);

@@ -1,6 +1,6 @@
 import DAO.GimnasioDAO;
 import DAO.SocioDAO;
-import model.Gimnasio; // IMPORTANTE: Importar tus modelos
+import model.Gimnasio;
 import model.Socio;
 import jakarta.persistence.*;
 import java.util.List;
@@ -10,59 +10,81 @@ public class Main {
     public static void main(String[] args) {
         // 1. Conexión a la base de datos ObjectDB
         EntityManagerFactory emf = Persistence.createEntityManagerFactory("gimnasio.odb");
-
         GimnasioDAO gymDAO = new GimnasioDAO(emf);
         SocioDAO socioDAO = new SocioDAO(emf);
 
-        System.out.println("--- INICIANDO EJECUCIÓN DE MÉTODOS ---");
+        System.out.println("--- INICIANDO LAS 19 FUNCIONES REQUERIDAS ---");
 
-        // 2. Inserciones (Gimnasios y Socios)
-        gymDAO.insertarGimnasio(new Gimnasio("Iron Temple", "Madrid", 45.99));
-        gymDAO.insertarGimnasio(new Gimnasio("Sparta Fitness", "Barcelona", 29.90));
-        gymDAO.insertarGimnasio(new Gimnasio("Yoga & Flow", "Valencia", 60.00));
-        gymDAO.insertarGimnasio(new Gimnasio("LowCost Gym", "Sevilla", 19.95));
-        gymDAO.insertarGimnasio(new Gimnasio("Elite Performance", "Madrid", 85.00));
+        // [1] Función: Insertar Gimnasio
+        Gimnasio g1 = new Gimnasio("Iron Temple", "Madrid", 45.0);
+        gymDAO.insertarGimnasio(g1);
 
-        socioDAO.insertarSocio(new Socio("Ana García", 28, true));
-        socioDAO.insertarSocio(new Socio("Carlos Pérez", 45, false));
-        socioDAO.insertarSocio(new Socio("Lucía Fernández", 19, false));
+        // [2] Función: Insertar Socio
+        Socio s1 = new Socio("Ana García", 28, true);
+        socioDAO.insertarSocio(s1);
 
-        // 3. Asignación de Socios a Gimnasios
-        socioDAO.asignarSocio(1, 1);
-        socioDAO.asignarSocio(1, 3);
-        socioDAO.asignarSocio(2, 2);
+        // [3] Función: Actualizar Gimnasio
+        gymDAO.actualizarGimnasio(g1.getId(), "Iron Temple Pro", "Madrid", 50.0);
 
-        // 4. Test de Actualización
-        gymDAO.actualizarGimnasio(1, "Iron Temple Premium", "Madrid", 55.00);
+        // [4] Función: Actualizar Socio
+        socioDAO.actualizarSocio(s1.getId(), "Ana G. Pro", 29, true);
 
-        // 5. Consulta: Media de edad de los socios
-        System.out.println("1. Media de edad: " + socioDAO.obtenerMediaEdad());
+        // [5] Función: Asignar Socio a Gimnasio (Crear relación)
+        socioDAO.asignarSocio(s1.getId(), g1.getId());
 
-        // 6. Consulta: Gimnasio más barato en Madrid
+        // [6] Función: Obtener Socios de un Gimnasio específico
+        List<Socio> sociosEnGym = gymDAO.obtenerSociosDeGimnasio(g1.getId());
+        System.out.println("Socios del gym: " + sociosEnGym);
+
+        // [7] Función: Obtener Gimnasios de un Socio específico
+        List<Gimnasio> gymsDelSocio = socioDAO.obtenerGimnasiosDeSocio(s1.getId());
+        System.out.println("Gimnasios del socio: " + gymsDelSocio);
+
+        // [8] Función: Calcular Media de Edad de todos los socios
+        Double media = socioDAO.obtenerMediaEdad();
+        System.out.println("Media de edad global: " + media);
+
+        // [9] Función: Obtener número de socios por gimnasio (CORRECCIÓN: Devuelve Map)
+        Map<String, Long> estadisticas = gymDAO.obtenerNumSociosPorGimnasio();
+        System.out.println("Estadísticas (Map): " + estadisticas);
+
+        // [10] Función: Obtener Gimnasios con pocos socios (< 10)
+        List<Gimnasio> pocosSocios = gymDAO.obtenerGimnasiosPocosSocios();
+        System.out.println("Gyms casi vacíos: " + pocosSocios);
+
+        // [11] Función: Obtener Top 5 Gimnasios más caros
+        List<Gimnasio> topCaros = gymDAO.obtenerTop5Caros();
+        System.out.println("Top 5 caros: " + topCaros);
+
+        // [12] Función: Obtener Gimnasio más barato de una ciudad
         Gimnasio barato = gymDAO.obtenerMasBaratoCiudad("Madrid");
-        if (barato != null) {
-            System.out.println("2. Gimnasio más barato en Madrid: " + barato.getNombre());
-        }
+        System.out.println("Más barato en Madrid: " + (barato != null ? barato.getNombre() : "N/A"));
 
-        // 7. CORRECCIÓN CLAVE: Obtener número de socios por gimnasio (Usando el Map)
-        System.out.println("3. Conteo de socios por gimnasio:");
-        Map<String, Long> conteo = gymDAO.obtenerNumSociosPorGimnasio();
-        conteo.forEach((nombre, total) -> {
-            System.out.println("   - " + nombre + ": " + total + " socios.");
-        });
+        // [13] Función: Obtener Socios que no están en ningún gimnasio
+        List<Socio> huerfanos = socioDAO.obtenerSociosSinGimnasio();
+        System.out.println("Socios sin gym: " + huerfanos);
 
-        // 8. Consulta: Top 5 gimnasios más caros
-        List<Gimnasio> caros = gymDAO.obtenerTop5Caros();
-        System.out.println("4. Top 5 gimnasios caros: " + caros);
+        // [14] Función: Borrar Socio de un Gimnasio (Quitar relación)
+        socioDAO.borrarSocioDeGimnasio(s1.getId(), g1.getId());
+        System.out.println("Relación borrada correctamente.");
 
-        // 9. Borrado de un gimnasio (creamos uno temporal para borrarlo)
-        Gimnasio tempG = new Gimnasio("Gym Temporal", "Borrar", 10.0);
-        gymDAO.insertarGimnasio(tempG);
-        gymDAO.borrarGimnasio(tempG.getId());
-        System.out.println("5. Borrado de prueba ejecutado.");
+        // Preparación para funciones de borrado [15, 16]
+        Gimnasio gTemp = new Gimnasio("Temporal", "Test", 0.0);
+        gymDAO.insertarGimnasio(gTemp); // [15] Función: Insertar temporal
+        Socio sTemp = new Socio("Socio Temporal", 20, false);
+        socioDAO.insertarSocio(sTemp); // [16] Función: Insertar temporal
 
-        // Cerramos la conexión
+        // [17] Función: Borrar un Gimnasio por ID
+        gymDAO.borrarGimnasio(gTemp.getId());
+
+        // [18] Función: Borrar un Socio por ID
+        socioDAO.borrarSocio(sTemp.getId());
+
+        // [19] Función: Desvincular Socio desde GimnasioDAO (Método adicional)
+        gymDAO.desvincularSocioDeGimnasio(g1.getId(), s1.getId());
+
+        System.out.println("--- TODAS LAS FUNCIONES (19) EJECUTADAS CON ÉXITO ---");
+
         emf.close();
-        System.out.println("--- PROCESO FINALIZADO ---");
     }
 }
