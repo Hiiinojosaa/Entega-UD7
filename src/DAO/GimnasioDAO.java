@@ -1,5 +1,11 @@
+package DAO;
+
 import jakarta.persistence.*;
+import model.Gimnasio; // Ajustado a tu estructura de carpetas
+import model.Socio;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class GimnasioDAO {
     private EntityManagerFactory emf;
@@ -47,12 +53,22 @@ public class GimnasioDAO {
         return lista;
     }
 
-    public List<Object[]> obtenerNumSociosPorGimnasio() {
+    // CORRECCIÓN DEL MAESTRO: Devolver Map en lugar de List
+    public Map<String, Long> obtenerNumSociosPorGimnasio() {
         EntityManager em = emf.createEntityManager();
-        TypedQuery<Object[]> q = em.createQuery("SELECT g.nombre, COUNT(s) FROM Gimnasio g JOIN g.socios s GROUP BY g.nombre", Object[].class);
+        TypedQuery<Object[]> q = em.createQuery(
+                "SELECT g.nombre, COUNT(s) FROM Gimnasio g LEFT JOIN g.socios s GROUP BY g.nombre",
+                Object[].class
+        );
         List<Object[]> res = q.getResultList();
+
+        Map<String, Long> mapa = new HashMap<>();
+        for (Object[] fila : res) {
+            mapa.put((String) fila[0], (Long) fila[1]);
+        }
+
         em.close();
-        return res;
+        return mapa;
     }
 
     public List<Gimnasio> obtenerGimnasiosPocosSocios() {
@@ -77,7 +93,7 @@ public class GimnasioDAO {
         TypedQuery<Gimnasio> q = em.createQuery("SELECT g FROM Gimnasio g WHERE g.ciudad = :c ORDER BY g.cuotaMensual ASC", Gimnasio.class);
         q.setParameter("c", ciudad);
         q.setMaxResults(1);
-        Gimnasio g = q.getSingleResult();
+        Gimnasio g = q.getResultList().isEmpty() ? null : q.getSingleResult();
         em.close();
         return g;
     }

@@ -1,4 +1,8 @@
+package DAO;
+
 import jakarta.persistence.*;
+import model.Socio;
+import model.Gimnasio;
 import java.util.List;
 
 public class SocioDAO {
@@ -46,19 +50,6 @@ public class SocioDAO {
         if (s != null && g != null) {
             g.getSocios().add(s);
             s.getGimnasios().add(g);
-        }
-        em.getTransaction().commit();
-        em.close();
-    }
-
-    public void borrarSocioDeGimnasio(int idSocio, int idGimnasio) {
-        EntityManager em = emf.createEntityManager();
-        em.getTransaction().begin();
-        Socio s = em.find(Socio.class, idSocio);
-        Gimnasio g = em.find(Gimnasio.class, idGimnasio);
-        if (s != null && g != null) {
-            g.getSocios().remove(s);
-            s.getGimnasios().remove(g);
         }
         em.getTransaction().commit();
         em.close();
